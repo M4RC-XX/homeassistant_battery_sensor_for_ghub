@@ -23,23 +23,29 @@ An unofficial but powerful Home Assistant integration for Logitech devices manag
 * **Precise Battery Metrics:** Live updates for battery percentages (`%`) pulled directly from the device firmware.
 * **Estimated Runtime Tracking:** Dynamic sensors displaying the estimated hours remaining based on your current power consumption.
 * **Charging Status:** Native binary entity mapping (`battery_charging`) to show instantly when a charging cable is attached.
+* **Hybrid Architecture (Push & Fallback):** Uses persistent WebSockets for instant local push updates. If the WebSocket drops, it seamlessly falls back to a robust HTTP polling system via LGSTrayBattery to ensure your entities never go "unavailable".
+* **State Restoration:** Elegantly remembers and freezes the last known battery states when your PC goes to sleep or is turned off.
 * **Clean Device Architecture:** Neatly groups all individual sensors under dedicated device cards (e.g., "Logitech G915") rather than a scattered list.
-* **Local Push & Low Overhead:** Uses persistent WebSockets to instantly push state changes into Home Assistant the exact second they happen – no cloud required.
 
 ---
 
 ## 🛠️ Prerequisites
 
-Because Home Assistant runs on your local network (e.g., in a virtual machine or dedicated host) and needs to access the G Hub API running on your Windows PC, Windows must be configured to allow and route incoming traffic on Port `9010`.
+To achieve a bulletproof connection, this integration uses a hybrid approach: It talks to the native G Hub API via WebSockets (Port 9010) and uses **LGSTrayBattery** (Port 12321) as an HTTP fallback.
 
-Open your Windows Terminal (PowerShell or Command Prompt) and execute the following commands to configure port proxying and your local firewall:
+1. Ensure **LGSTrayBattery** is running on your PC.
+2. Check your LGSTrayBattery `appsettings.toml` and ensure `[HTTPServer]` is enabled on port `12321`.
+3. Open your Windows Terminal (PowerShell or Command Prompt) **as Administrator** and execute the following commands to configure port proxying and your local firewall:
 
 ```powershell
 # Redirect incoming network requests on Port 9010 to G Hub's local interface
 netsh interface portproxy add v4tov4 listenport=9010 listenaddress=0.0.0.0 connectport=9010 connectaddress=127.0.0.1
 
-# Allow incoming TCP traffic on Port 9010 through the Windows Defender Firewall
+# Allow incoming TCP traffic on Port 9010 (G Hub) through the Windows Defender Firewall
 netsh advfirewall firewall add rule name="Logitech G Hub WebSocket Proxy" dir=in action=allow protocol=TCP localport=9010
+
+# Allow incoming TCP traffic on Port 12321 (LGSTrayBattery Fallback) through the Windows Defender Firewall
+netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=allow protocol=TCP localport=12321
 ```
 
 ## 📦 Installation
@@ -73,6 +79,24 @@ netsh advfirewall firewall add rule name="Logitech G Hub WebSocket Proxy" dir=in
 ---
 
 ## 🇩🇪 Deutsche Anleitung
+
+### Voraussetzungen
+Um eine absolut ausfallsichere Verbindung zu gewährleisten, nutzt diese Integration einen Hybrid-Ansatz: Native G Hub WebSockets (Port 9010) für sofortige Push-Updates und **LGSTrayBattery** (Port 12321) als HTTP-Fallback.
+
+1. Stelle sicher, dass **LGSTrayBattery** auf deinem PC läuft.
+2. Prüfe in der `appsettings.toml` von LGSTrayBattery, ob der `[HTTPServer]` auf Port `12321` aktiviert ist.
+3. Öffne die PowerShell oder Eingabeaufforderung unter Windows **als Administrator** und führe folgende Befehle aus, um den Datenverkehr zu erlauben:
+
+```powershell
+# Leitet externe Netzwerkanfragen auf Port 9010 an das interne G Hub Interface weiter
+netsh interface portproxy add v4tov4 listenport=9010 listenaddress=0.0.0.0 connectport=9010 connectaddress=127.0.0.1
+
+# Erstellt eine Firewall-Regel für die G Hub WebSockets (Port 9010)
+netsh advfirewall firewall add rule name="Logitech G Hub WebSocket Proxy" dir=in action=allow protocol=TCP localport=9010
+
+# Erstellt eine Firewall-Regel für den LGSTrayBattery HTTP-Fallback (Port 12321)
+netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=allow protocol=TCP localport=12321
+```
 
 ### Installation
 Füge dieses Repository als "Benutzerdefiniertes Repository" in HACS (Kategorie: Integration) mit der URL `https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub` hinzu, lade es herunter und starte Home Assistant zwingend neu.

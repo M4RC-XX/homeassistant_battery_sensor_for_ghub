@@ -10,7 +10,6 @@ async def async_setup_entry(hass, entry, async_add_entities):
     known_runtime_devices = set()
     devices_to_add = []
 
-    # Lade bereits bekannte Entitäten aus der Registry, damit sie auch bei ausgeschaltetem PC existieren
     registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
     existing_entities = er.async_entries_for_config_entry(registry, entry.entry_id)
@@ -81,7 +80,6 @@ class GHubBaseSensor(RestoreSensor):
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
         
-        # Stelle den letzten bekannten Wert wieder her, falls der PC offline ist
         last_sensor_data = await self.async_get_last_sensor_data()
         if last_sensor_data is not None and last_sensor_data.native_value is not None:
             self._state = last_sensor_data.native_value
@@ -109,7 +107,6 @@ class GHubBatterySensor(GHubBaseSensor):
         self._update_state(initial_payload)
 
     def _update_state(self, payload):
-        # Nur aktualisieren, wenn echte Daten ankommen (schützt den wiederhergestellten Wert)
         if "percentage" in payload:
             self._state = payload.get("percentage")
 
