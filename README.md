@@ -33,8 +33,15 @@ An unofficial but powerful Home Assistant integration for Logitech devices manag
 
 To achieve a bulletproof connection, this integration uses a hybrid approach: It talks to the native G Hub API via WebSockets (Port 9010) and uses **LGSTrayBattery** (Port 12321) as an HTTP fallback.
 
-1. Ensure **LGSTrayBattery** is running on your PC.
-2. Check your LGSTrayBattery `appsettings.toml` and ensure `[HTTPServer]` is enabled on port `12321`.
+1. Ensure <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> is running on your PC.
+2. Check your LGSTrayBattery `appsettings.toml` and ensure `[HTTPServer]` block is correct.
+   ```toml
+   [HTTPServer]
+   enabled = true
+   addr = "0.0.0.0"
+   port = 12321
+   useIpv6 = false
+   ```
 3. Open your Windows Terminal (PowerShell or Command Prompt) **as Administrator** and execute the following commands to configure port proxying and your local firewall:
 
 ```powershell
@@ -83,8 +90,15 @@ netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=all
 ### Voraussetzungen
 Um eine absolut ausfallsichere Verbindung zu gewährleisten, nutzt diese Integration einen Hybrid-Ansatz: Native G Hub WebSockets (Port 9010) für sofortige Push-Updates und **LGSTrayBattery** (Port 12321) als HTTP-Fallback.
 
-1. Stelle sicher, dass **LGSTrayBattery** auf deinem PC läuft.
-2. Prüfe in der `appsettings.toml` von LGSTrayBattery, ob der `[HTTPServer]` auf Port `12321` aktiviert ist.
+1. Stelle sicher, dass <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> auf deinem PC läuft.
+2. Prüfe in der `appsettings.toml` von LGSTrayBattery, ob der `[HTTPServer]` Block korrekt ist.
+   ```toml
+   [HTTPServer]
+   enabled = true
+   addr = "0.0.0.0"
+   port = 12321
+   useIpv6 = false
+   ```
 3. Öffne die PowerShell oder Eingabeaufforderung unter Windows **als Administrator** und führe folgende Befehle aus, um den Datenverkehr zu erlauben:
 
 ```powershell
@@ -112,3 +126,10 @@ Gehe auf **Einstellungen -> Geräte & Dienste** und klicke auf **Integration hin
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 **Disclaimer:** This is an unofficial, community-driven project. It is not affiliated with, endorsed by, authorized by, or in any way officially connected to Logitech International S.A. or any of its subsidiaries. "Logitech" and "G Hub" are registered trademarks of their respective owners. Everything is provided as-is, without any guarantees.
+
+## 🙏 Acknowledgments
+
+A huge thank you to the developers behind **LGSTrayBattery**, which makes the robust HTTP fallback mechanism of this integration possible:
+
+* **[@andyvorld](https://github.com/andyvorld)** for creating the [original LGSTrayBattery](https://github.com/andyvorld/LGSTrayBattery) project.
+* **[@die-katze](https://github.com/gratis-katze)** for the enhanced and maintained [LGSTrayBattery fork](https://github.com/gratis-katze/LGSTrayBattery).
