@@ -16,7 +16,8 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -170,7 +171,7 @@ class GHubBatterySensor(GHubBaseSensor):
         percentage = payload.get("percentage")
         if percentage is not None:
             try:
-                value = int(round(float(percentage)))
+                value = round(float(percentage))
             except (ValueError, TypeError):
                 return
             if 0 <= value <= 100:

@@ -1,6 +1,7 @@
 {
   "domain": "ghub_battery",
   "name": "Battery Sensor for G Hub",
+  "categories": ["computers_network.monitoring"],
   "codeowners": ["@M4RC-XX"],
   "config_flow": true,
   "dependencies": [],

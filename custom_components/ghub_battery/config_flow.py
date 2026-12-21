@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -12,7 +13,6 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import callback
-import voluptuous as vol
 
 from .client import async_validate_connection
 from .const import (

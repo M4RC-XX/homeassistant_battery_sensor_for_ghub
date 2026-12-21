@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
+import contextlib
 import html
 import json
 import logging
 import re
+import xml.etree.ElementTree as StdET
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote, unquote
-import xml.etree.ElementTree as StdET
 
 import aiohttp
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
@@ -193,7 +195,7 @@ def parse_http_device_state(text: str, fallback_device_id: str) -> dict[str, Any
     root: Any = None
     try:
         root = SafeET.fromstring(text)
-    except Exception:
+    except (StdET.ParseError, ValueError, TypeError):
         # LGSTrayBattery interpolates DeviceName without XML-escaping ('&', etc.),
         # so keep the regex fallback below whenever XML parsing fails.
         root = None
@@ -246,7 +248,7 @@ def parse_http_device_state(text: str, fallback_device_id: str) -> dict[str, Any
 
     # LGSTrayBattery initializes _batteryPercentage = -1 until the first real read.
     if battery_val is not None and 0.0 <= battery_val <= 100.0:
-        payload["percentage"] = int(round(battery_val))
+        payload["percentage"] = round(battery_val)
         has_metric = True
 
     # Only trust charging status if we have a valid battery reading (otherwise
@@ -588,14 +590,14 @@ class GHubClient:
                                 self.host,
                             )
                             self._logged_offline = True
-                    except Exception as http_exc:
+                    except Exception as http_exc:  # noqa: BLE001
                         self._set_connection_state("disconnected", False, str(http_exc))
                         _LOGGER.warning(
                             "Unexpected error in HTTP fallback for %s: %s",
                             self.host,
                             http_exc,
                         )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._set_connection_state("disconnected", False, str(exc))
                 _LOGGER.warning("Unexpected error in G Hub WebSocket listener for %s: %s", self.host, exc)
 
@@ -679,10 +681,8 @@ class GHubClient:
         payload = data.get("payload")
 
         if isinstance(payload, str):
-            try:
+            with contextlib.suppress(json.JSONDecodeError):
                 payload = json.loads(payload)
-            except json.JSONDecodeError:
-                pass
 
         if path == "/devices/state/changed":
             state = payload.get("state") if isinstance(payload, dict) else None
@@ -727,11 +727,12 @@ class GHubClient:
                 )
             return
 
-        if path == "/battery/state/changed" or _BATTERY_PATH_RE.match(path):
-            if isinstance(payload, dict):
-                payload_with_path = dict(payload)
-                payload_with_path["_path"] = path
-                self._emit_payload(payload_with_path)
+        if (
+            path == "/battery/state/changed" or _BATTERY_PATH_RE.match(path)
+        ) and isinstance(payload, dict):
+            payload_with_path = dict(payload)
+            payload_with_path["_path"] = path
+            self._emit_payload(payload_with_path)
 
     async def _is_ws_port_open(self) -> bool:
         """Lightweight TCP probe to check if G Hub WebSocket port is back online."""
@@ -774,11 +775,9 @@ class GHubClient:
                         device_name=pretty_name,
                     )
 
-            try:
+            with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._stop_event.wait(), timeout=self.poll_interval)
                 return False
-            except TimeoutError:
-                pass
 
             # Periodically probe whether the native G Hub WebSocket is available again
             now = asyncio.get_running_loop().time()
