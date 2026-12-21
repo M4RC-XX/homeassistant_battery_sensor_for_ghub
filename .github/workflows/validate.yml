@@ -38,6 +38,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
       - name: Run Ruff
-        uses: astral-sh/ruff-action@v4
-        with:
-          args: check custom_components/ghub_battery
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet ruff
+          .venv/bin/ruff check --output-format=github custom_components/ghub_battery
