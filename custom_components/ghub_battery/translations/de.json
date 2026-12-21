@@ -1,12 +1,60 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Logitech G Hub verbinden",
+        "description": "Gib die IP-Adresse oder den Hostnamen des PCs ein, auf dem Logitech G Hub (und optional LGSTrayBattery als HTTP-Fallback) läuft.",
+        "data": {
+          "host": "PC-IP-Adresse oder Hostname"
+        }
+      },
+      "reconfigure": {
+        "title": "Logitech G Hub neu konfigurieren",
+        "description": "Ändere die IP-Adresse oder den Hostnamen deines PCs, ohne bestehende Entitäten oder Verlaufsdaten zu verlieren.",
+        "data": {
+          "host": "PC-IP-Adresse oder Hostname"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zu G Hub WebSocket (Port 9010) und LGSTrayBattery HTTP-Fallback (Port 12321) fehlgeschlagen. Stelle sicher, dass der PC eingeschaltet ist und Firewall/Portproxy eingerichtet sind.",
+      "invalid_host": "Bitte gib eine gültige IP-Adresse oder einen Hostnamen ohne http:// oder ws:// ein."
+    },
+    "abort": {
+      "already_configured": "Dieser PC ist bereits konfiguriert.",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Battery Sensor for G Hub Optionen",
+        "description": "Konfiguriere Ports und Einstellungen für den HTTP-Fallback.",
+        "data": {
+          "ws_port": "G Hub WebSocket-Port",
+          "http_port": "LGSTrayBattery HTTP-Fallback-Port",
+          "poll_interval": "HTTP-Fallback-Abfrageintervall (Sekunden)",
+          "enable_http_fallback": "LGSTrayBattery HTTP-Fallback aktivieren"
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
-      "battery": {"name": "Akku"},
-      "runtime": {"name": "Geschätzte Restlaufzeit"},
-      "consumption": {"name": "Stromverbrauch"}
+      "battery": {
+        "name": "Akku"
+      },
+      "runtime": {
+        "name": "Geschätzte Restlaufzeit"
+      },
+      "voltage": {
+        "name": "Akkuspannung"
+      }
     },
     "binary_sensor": {
-      "charging": {"name": "Ladestatus"}
+      "charging": {
+        "name": "Ladestatus"
+      }
     }
   }
 }

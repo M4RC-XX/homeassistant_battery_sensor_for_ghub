@@ -1,7 +1,7 @@
-![Version](https://img.shields.io/github/v/release/M4RC-XX/homeassistant_battery_sensor_for_ghub?style=for-the-badge)
-![Downloads](https://img.shields.io/github/downloads/M4RC-XX/homeassistant_battery_sensor_for_ghub/total?style=for-the-badge)
-![Contributors](https://img.shields.io/github/contributors/M4RC-XX/homeassistant_battery_sensor_for_ghub?style=for-the-badge)
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
+[![Version](https://img.shields.io/github/v/release/M4RC-XX/homeassistant_battery_sensor_for_ghub?style=for-the-badge)](https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub/releases)
+[![Downloads](https://img.shields.io/github/downloads/M4RC-XX/homeassistant_battery_sensor_for_ghub/total?style=for-the-badge)](https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub/releases)
+[![Contributors](https://img.shields.io/github/contributors/M4RC-XX/homeassistant_battery_sensor_for_ghub?style=for-the-badge)](https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub/graphs/contributors)
+[![Validate](https://img.shields.io/github/actions/workflow/status/M4RC-XX/homeassistant_battery_sensor_for_ghub/validate.yml?style=for-the-badge&label=Validate)](https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub/actions/workflows/validate.yml)
 <br>
 <p align="center">
   <img src="https://raw.githubusercontent.com/M4RC-XX/homeassistant_battery_sensor_for_ghub/main/images/logo.png" width="100" height="100" alt="G Hub Battery Sensor Logo">
@@ -9,7 +9,7 @@
 
 # Battery Sensor for G Hub (Unofficial)
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > [!TIP]
@@ -21,20 +21,23 @@ An unofficial but powerful Home Assistant integration for Logitech devices manag
 
 * **Auto-Discovery:** Automatically finds, names, and registers all connected wireless peripherals (Mice, Keyboards, and Headsets).
 * **Precise Battery Metrics:** Live updates for battery percentages (`%`) pulled directly from the device firmware.
-* **Estimated Runtime Tracking:** Dynamic sensors displaying the estimated hours remaining based on your current power consumption.
+* **Estimated Runtime Tracking:** Native `duration` sensors displaying estimated remaining hours with automatic Home Assistant formatting.
 * **Charging Status:** Native binary entity mapping (`battery_charging`) to show instantly when a charging cable is attached.
-* **Hybrid Architecture (Push & Fallback):** Uses persistent WebSockets for instant local push updates. If the WebSocket drops, it seamlessly falls back to a robust HTTP polling system via LGSTrayBattery to ensure your entities never go "unavailable".
+* **Hybrid Architecture (Push & Fallback with Auto-Recovery):** Uses Home Assistant's built-in `aiohttp` session for persistent WebSocket push updates. If the WebSocket drops, it seamlessly falls back to HTTP polling via LGSTrayBattery and automatically switches back to WebSockets once G Hub is reachable again.
 * **State Restoration:** Elegantly remembers and freezes the last known battery states when your PC goes to sleep or is turned off.
-* **Clean Device Architecture:** Neatly groups all individual sensors under dedicated device cards (e.g., "Logitech G915") rather than a scattered list.
+* **Reconfigure & Options:** Change your PC's IP address via **Reconfigure** without losing entities or history, and customize ports, polling intervals, or HTTP fallback via **Configure**.
+* **Diagnostics & Local Brand Icons:** Includes Home Assistant diagnostics download (with IP/serial redaction) and bundled local brand icons (HA 2026.3+).
+* **Seamless Upgrades:** Updating from v2.0.0 preserves all existing devices, entity IDs, and long-term statistics without data loss.
 
 ---
 
 ## 🛠️ Prerequisites
 
-To achieve a bulletproof connection, this integration uses a hybrid approach: It talks to the native G Hub API via WebSockets (Port 9010) and uses **LGSTrayBattery** (Port 12321) as an HTTP fallback.
+* **Home Assistant:** `2025.9.0` or newer.
+* To achieve a bulletproof connection, this integration uses a hybrid approach: It talks to the native G Hub API via WebSockets (Port 9010) and optionally uses **LGSTrayBattery** (Port 12321) as an HTTP fallback.
 
-1. Ensure <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> is running on your PC.
-2. Check your LGSTrayBattery `appsettings.toml` and ensure `[HTTPServer]` block is correct.
+1. Ensure <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> is running on your PC (optional, recommended for fallback).
+2. Check your LGSTrayBattery `appsettings.toml` and ensure the `[HTTPServer]` block is configured:
    ```toml
    [HTTPServer]
    enabled = true
@@ -68,8 +71,8 @@ netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=all
 5. Find **Battery Sensor for G Hub** in HACS, click **Download**, and **Restart** Home Assistant.
 
 ### Option 2: Manual Installation
-1. Download the latest release archive.
-2. Extract the contents and copy the `ghub_battery` directory into your Home Assistant `<config_dir>/custom_components/` path.
+1. Download `ghub_battery.zip` from the latest GitHub release.
+2. Extract its contents into `<config_dir>/custom_components/ghub_battery/`.
 3. **Restart** Home Assistant.
 
 ---
@@ -78,20 +81,21 @@ netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=all
 
 1. Go to **Settings -> Devices & Services**.
 2. Click **Add Integration** in the bottom-right corner.
-3. Search for **Battery for G Hub**.
-4. Enter the static IPv4 address of your Windows PC when prompted.
-5. Click Submit. 
-6. *Note:* Trigger your devices (e.g., turn your headset off/on or attach a charging cable) to fire the initial API events. Your devices will instantly build out their entities inside the dashboard.
+3. Search for **Battery Sensor for G Hub**.
+4. Enter the static IPv4 address or hostname of your Windows PC when prompted.
+5. Click **Submit** — the connection is verified automatically and your connected devices appear right away.
+6. To change the IP address later without losing history, open the integration menu (`⋮`) and select **Reconfigure**. To customize ports or HTTP fallback settings, click **Configure**.
 
 ---
 
 ## 🇩🇪 Deutsche Anleitung
 
 ### Voraussetzungen
-Um eine absolut ausfallsichere Verbindung zu gewährleisten, nutzt diese Integration einen Hybrid-Ansatz: Native G Hub WebSockets (Port 9010) für sofortige Push-Updates und **LGSTrayBattery** (Port 12321) als HTTP-Fallback.
+* **Home Assistant:** Version `2025.9.0` oder neuer.
+* Um eine ausfallsichere Verbindung zu gewährleisten, nutzt diese Integration einen Hybrid-Ansatz: Native G Hub WebSockets (Port 9010) für sofortige Push-Updates und optional **LGSTrayBattery** (Port 12321) als HTTP-Fallback mit automatischer Rückkehr zum WebSocket.
 
-1. Stelle sicher, dass <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> auf deinem PC läuft.
-2. Prüfe in der `appsettings.toml` von LGSTrayBattery, ob der `[HTTPServer]` Block korrekt ist.
+1. Stelle sicher, dass <a href="https://github.com/gratis-katze/LGSTrayBattery">**LGSTrayBattery**</a> auf deinem PC läuft (optional, für den HTTP-Fallback empfohlen).
+2. Prüfe in der `appsettings.toml` von LGSTrayBattery, ob der `[HTTPServer]`-Block korrekt ist:
    ```toml
    [HTTPServer]
    enabled = true
@@ -112,12 +116,14 @@ netsh advfirewall firewall add rule name="Logitech G Hub WebSocket Proxy" dir=in
 netsh advfirewall firewall add rule name="LGSTrayBattery HTTP" dir=in action=allow protocol=TCP localport=12321
 ```
 
-### Installation
-Füge dieses Repository als "Benutzerdefiniertes Repository" in HACS (Kategorie: Integration) mit der URL `https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub` hinzu, lade es herunter und starte Home Assistant zwingend neu.
+### Installation & Update
+Füge dieses Repository als „Benutzerdefiniertes Repository“ in HACS (Kategorie: Integration) mit der URL `https://github.com/M4RC-XX/homeassistant_battery_sensor_for_ghub` hinzu, lade es herunter und starte Home Assistant neu. Ein Update von älteren Versionen (z. B. v2.0.0) übernimmt alle bestehenden Geräte, Entitäten und Verlaufsdaten nahtlos.
 
-### Einrichtung
-Gehe auf **Einstellungen -> Geräte & Dienste** und klicke auf **Integration hinzufügen**. Suche nach **Battery for G Hub**. Trage dort die IP-Adresse deines Windows-PCs ein. 
-*Hinweis:* Schalte deine Peripheriegeräte nach der Einrichtung kurz aus und wieder ein (oder stecke das Ladekabel an), um den initialen Datenstrom zu triggern. Die Geräte und Entitäten erscheinen sofort automatisch.
+### Einrichtung & Anpassung
+1. Gehe auf **Einstellungen -> Geräte & Dienste** und klicke auf **Integration hinzufügen**.
+2. Suche nach **Battery Sensor for G Hub**.
+3. Trage die IP-Adresse oder den Hostnamen deines Windows-PCs ein. Die Verbindung wird direkt getestet und deine Geräte erscheinen automatisch.
+4. Über das Drei-Punkte-Menü (**Neu konfigurieren**) kannst du später jederzeit die IP ändern, ohne Verlauf oder Entitäten zu verlieren. Über **Konfigurieren** lassen sich Ports, Abfrageintervall und der HTTP-Fallback anpassen.
 
 ---
 

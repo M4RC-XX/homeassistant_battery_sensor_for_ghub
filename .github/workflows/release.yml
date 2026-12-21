@@ -1,0 +1,27 @@
+name: Build Release Archive
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-zip:
+    name: Package and upload ghub_battery.zip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create HACS zip release archive
+        run: |
+          cd custom_components/ghub_battery
+          zip -r ../../ghub_battery.zip .
+
+      - name: Upload archive to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" ghub_battery.zip --clobber

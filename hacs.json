@@ -1,5 +1,7 @@
 {
   "name": "Battery Sensor for G Hub",
   "render_readme": true,
-  "iot_class": "Cloud Polling"
+  "homeassistant": "2025.9.0",
+  "zip_release": true,
+  "filename": "ghub_battery.zip"
 }

@@ -1,12 +1,60 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Logitech G Hub",
+        "description": "Enter the IP address or hostname of the PC running Logitech G Hub (and optionally LGSTrayBattery for HTTP fallback).",
+        "data": {
+          "host": "PC IP address or hostname"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Logitech G Hub",
+        "description": "Update the IP address or hostname of your PC without losing existing entities or history.",
+        "data": {
+          "host": "PC IP address or hostname"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to G Hub WebSocket (port 9010) or LGSTrayBattery HTTP fallback (port 12321). Make sure your PC is on and the firewall/portproxy rules are configured.",
+      "invalid_host": "Please enter a valid IP address or hostname without http:// or ws://."
+    },
+    "abort": {
+      "already_configured": "This PC is already configured.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Battery Sensor for G Hub Options",
+        "description": "Configure ports and HTTP fallback settings.",
+        "data": {
+          "ws_port": "G Hub WebSocket port",
+          "http_port": "LGSTrayBattery HTTP fallback port",
+          "poll_interval": "HTTP fallback polling interval (seconds)",
+          "enable_http_fallback": "Enable LGSTrayBattery HTTP fallback"
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
-      "battery": {"name": "Battery"},
-      "runtime": {"name": "Estimated Runtime"},
-      "consumption": {"name": "Power Consumption"}
+      "battery": {
+        "name": "Battery"
+      },
+      "runtime": {
+        "name": "Estimated Runtime"
+      },
+      "voltage": {
+        "name": "Battery Voltage"
+      }
     },
     "binary_sensor": {
-      "charging": {"name": "Charging Status"}
+      "charging": {
+        "name": "Charging Status"
+      }
     }
   }
 }

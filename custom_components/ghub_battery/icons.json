@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "runtime": {
+        "default": "mdi:clock-outline"
+      }
+    }
+  }
+}
